@@ -6,7 +6,7 @@ keys:
   - key: os.environ/HELPDESK_GATEWAY_KEY
     key_alias: helpdesk-app
     models: [helpdesk-classify, helpdesk-suggest, helpdesk-topics, helpdesk-extract]
-    max_budget: 50
+    max_budget: 100            # ~2× o gasto esperado (US$ 52/mês, ADR 0007)
     budget_duration: 30d
     rpm_limit: 600
 
@@ -15,7 +15,7 @@ keys:
   - key: os.environ/DEMO_BUDGET_KEY
     key_alias: demo-budget
     models: [helpdesk-classify]
-    max_budget: 0.0001          # uma classificação no gpt-fake-large custa ~US$ 0,00022
+    max_budget: 0.0001          # uma classificação curta no gpt-fake-large custa ~US$ 0,00013
 
   - key: os.environ/DEMO_RPM_KEY
     key_alias: demo-rpm

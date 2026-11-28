@@ -96,3 +96,19 @@ O agente não avaliou o próprio trabalho: toda aceitação acima é um comando 
 | schemas | 5 | 0 | 0,00 | 0,00 | 1,00 (estável por natureza, ADR 0006) |
 
 Critério de pronto: itens 1 a 5 atendidos. `config` e `llm` saíram da zona de dor deixando de existir: o que eles carregavam (modelo físico, chave, provider, formato de API) foi para o gateway.
+
+## Depois da tag: main
+
+Os modos de execução (ADR 0003) acrescentaram uma porta (`ReportJobStore`), um erro da porta (`LLMUnavailable`) e um adaptador (`adapters.memory_jobs`). Medição ([`metrics/results/main.csv`](../metrics/results/main.csv), [gráfico](../metrics/results/main.svg)):
+
+| componente | Ca | Ce | I | A | D |
+|---|---|---|---|---|---|
+| adapters.gateway | 1 | 1 | 0,50 | 0,00 | 0,50 |
+| adapters.memory_jobs | 1 | 2 | 0,67 | 0,00 | 0,33 |
+| adapters.tickets_file | 1 | 1 | 0,50 | 0,00 | 0,50 |
+| classification, extraction, report, suggestion | 1 | 2 | 0,67 | 0,00 | 0,33 |
+| main | 0 | 9 | 1,00 | 0,00 | 0,00 |
+| ports | 8 | 1 | 0,11 | 0,75 | 0,14 |
+| schemas | 7 | 0 | 0,00 | 0,00 | 1,00 (estável por natureza, ADR 0006) |
+
+Critério de pronto mantido na `main`: só `schemas` na zona de dor; `adapters.gateway` com Ca 1 (só `main`); features dependendo só de `ports` e `schemas`. A suíte de caracterização foi atualizada para o contrato novo da F2 e da F3 (comparando com os mesmos golden files da v1) e passou a existir a suíte de aceite (`tests/acceptance`).
