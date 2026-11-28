@@ -1,20 +1,25 @@
-"""F2 Sugerir resposta: POST /tickets/reply-suggestion (síncrono na v1, JSON no fim)."""
+"""F2 Sugerir resposta: POST /tickets/reply-suggestion.
 
-from conftest import golden
+Contrato da main (ADR 0003): streaming SSE. O texto completo, juntando os trechos, é o mesmo
+fixado na v1-coupled (golden), e o stream termina com `event: end`.
+"""
+
+from conftest import golden, read_sse
 
 
-def test_suggests_reply(api):
+def test_streams_reply_suggestion(api):
     expected = golden("suggestion_TK-00042.json")
-    response = api.post("/tickets/reply-suggestion", json={
+    with api.stream("POST", "/tickets/reply-suggestion", json={
         "ticket_id": "TK-00042",
         "text": "Meu pedido #481516 não chegou e já passou do prazo, urgente",
-    })
-    assert response.status_code == 200
-    assert response.headers["content-type"].startswith("application/json")
-    body = response.json()
-    assert body == expected
-    # A sugestão do modelo large é longa (o mini gera menos da metade do texto).
-    assert len(body["suggestion"]) > 2000
+    }) as response:
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/event-stream")
+        events = read_sse(response)
+    chunks = [data["chunk"] for event, data in events if event == "message"]
+    assert len(chunks) > 1
+    assert {"ticket_id": "TK-00042", "suggestion": "".join(chunks)} == expected
+    assert events[-1] == ("end", {"ticket_id": "TK-00042"})
 
 
 def test_rejects_invalid_body(api):

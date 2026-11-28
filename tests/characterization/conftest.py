@@ -31,3 +31,27 @@ def api():
 
 def golden(name: str):
     return json.loads((GOLDEN / name).read_text(encoding="utf-8"))
+
+
+def read_sse(response) -> list[tuple[str, dict]]:
+    """Lê um stream SSE e devolve [(evento, dados)], com "message" para linhas sem `event:`."""
+    events, event = [], "message"
+    for line in response.iter_lines():
+        if line.startswith("event:"):
+            event = line[len("event:"):].strip()
+        elif line.startswith("data:"):
+            events.append((event, json.loads(line[len("data:"):].strip())))
+            event = "message"
+    return events
+
+
+def wait_report(api, location: str, timeout: float = 120):
+    """Segue o Asynchronous Request-Reply até o 303 (ou falha) e devolve a última resposta."""
+    import time
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        response = api.get(location, follow_redirects=False)
+        if response.status_code != 200 or response.json()["state"] == "failed":
+            return response
+        time.sleep(1)
+    raise AssertionError(f"relatório não terminou em {timeout} s")

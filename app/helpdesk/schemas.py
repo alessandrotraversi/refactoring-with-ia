@@ -57,3 +57,18 @@ class InvalidPeriod(Exception):
     def __init__(self, detail: str):
         super().__init__(detail)
         self.detail = detail
+
+
+class ReportJob(BaseModel):
+    """Estado de uma tarefa do relatório de temas (Asynchronous Request-Reply)."""
+
+    id: str
+    state: str  # pending | running | done | failed
+    processed: int = 0
+    total: int = 0
+    reason: str | None = None
+    result: TopicsReport | None = None
+
+    @property
+    def progress(self) -> str:
+        return f"{self.processed}/{self.total}"

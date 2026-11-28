@@ -1,6 +1,23 @@
-# Chaves virtuais do gateway. Criadas/atualizadas pelo bootstrap_keys.py a cada start.
+# Chaves virtuais do gateway (ADR 0005). Criadas ou atualizadas pelo bootstrap_keys.py a cada
+# start do gateway: este arquivo é a fonte da verdade dos limites.
 keys:
   # A única chave que a aplicação conhece. Só enxerga as capacidades lógicas.
+  # Teto mensal de gasto (decisão corporativa, ADR 0007) e limite de requisições por minuto.
   - key: os.environ/HELPDESK_GATEWAY_KEY
     key_alias: helpdesk-app
     models: [helpdesk-classify, helpdesk-suggest, helpdesk-topics, helpdesk-extract]
+    max_budget: 50
+    budget_duration: 30d
+    rpm_limit: 600
+
+  # Chaves do roteiro de governança (README). Mesma capacidade, limites minúsculos para que a
+  # recusa seja observável em segundos.
+  - key: os.environ/DEMO_BUDGET_KEY
+    key_alias: demo-budget
+    models: [helpdesk-classify]
+    max_budget: 0.0001          # uma classificação no gpt-fake-large custa ~US$ 0,00022
+
+  - key: os.environ/DEMO_RPM_KEY
+    key_alias: demo-rpm
+    models: [helpdesk-classify]
+    rpm_limit: 2

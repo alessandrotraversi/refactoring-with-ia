@@ -1,25 +1,93 @@
-# Capacidades lógicas -> modelos físicos. A aplicação só conhece os nomes "helpdesk-*".
+# AI Gateway (LiteLLM Proxy). Fonte da verdade de capacidades, modelos físicos, preços,
+# timeouts, retries e fallbacks. A aplicação só conhece os nomes "helpdesk-*" (sem sufixo).
+#
+# Para cada capacidade há até três destinos (ADR 0002 e ADR 0004):
+#   helpdesk-X          primário (modelo large)
+#   helpdesk-X-backup   fallback técnico: large equivalente no OUTRO provider
+#   helpdesk-X-weak     fallback com modelo fraco (mini), só onde o ADR 0004 aceita
+#
+# Preços (US$ por token) copiados de provider-fake/README.md: sem eles o LiteLLM calcula
+# custo zero e nenhum orçamento estoura.
+
+x-openai: &openai
+  api_base: http://provider-fake:8090/openai/v1
+  api_key: os.environ/FAKE_OPENAI_KEY
+x-anthropic: &anthropic
+  api_base: http://provider-fake:8090/anthropic
+  api_key: os.environ/FAKE_ANTHROPIC_KEY
+x-gpt-large: &gpt-large
+  <<: *openai
+  model: openai/gpt-fake-large
+  input_cost_per_token: 0.0000025
+  output_cost_per_token: 0.00001
+x-gpt-mini: &gpt-mini
+  <<: *openai
+  model: openai/gpt-fake-mini
+  input_cost_per_token: 0.00000015
+  output_cost_per_token: 0.0000006
+x-claude-large: &claude-large
+  <<: *anthropic
+  model: anthropic/claude-fake-large
+  input_cost_per_token: 0.000003
+  output_cost_per_token: 0.000015
+
 model_list:
-  - model_name: helpdesk-classify          # F1
-    litellm_params:
-      model: openai/gpt-fake-large
-      api_base: http://provider-fake:8090/openai/v1
-      api_key: os.environ/FAKE_OPENAI_KEY
-  - model_name: helpdesk-extract           # F4
-    litellm_params:
-      model: openai/gpt-fake-large
-      api_base: http://provider-fake:8090/openai/v1
-      api_key: os.environ/FAKE_OPENAI_KEY
-  - model_name: helpdesk-suggest           # F2
-    litellm_params:
-      model: anthropic/claude-fake-large
-      api_base: http://provider-fake:8090/anthropic
-      api_key: os.environ/FAKE_ANTHROPIC_KEY
-  - model_name: helpdesk-topics            # F3
-    litellm_params:
-      model: anthropic/claude-fake-large
-      api_base: http://provider-fake:8090/anthropic
-      api_key: os.environ/FAKE_ANTHROPIC_KEY
+  # ---------- F1 classificação: síncrona, resposta curta (~1,1 s no large) ----------
+  - model_name: helpdesk-classify
+    litellm_params: {<<: *gpt-large, timeout: 4}
+  - model_name: helpdesk-classify-backup
+    litellm_params: {<<: *claude-large, timeout: 4}
+  - model_name: helpdesk-classify-weak
+    litellm_params: {<<: *gpt-mini, timeout: 4}
+
+  # ---------- F4 extração: síncrona, resposta curta; SEM modelo fraco (ADR 0004) ----------
+  - model_name: helpdesk-extract
+    litellm_params: {<<: *gpt-large, timeout: 4}
+  - model_name: helpdesk-extract-backup
+    litellm_params: {<<: *claude-large, timeout: 4}
+
+  # ---------- F2 sugestão: streaming. stream_timeout = maior silêncio aceito entre bytes ----------
+  - model_name: helpdesk-suggest
+    litellm_params: {<<: *claude-large, timeout: 30, stream_timeout: 5}
+  - model_name: helpdesk-suggest-backup
+    litellm_params: {<<: *gpt-large, timeout: 30, stream_timeout: 5}
+  - model_name: helpdesk-suggest-weak
+    litellm_params: {<<: *gpt-mini, timeout: 30, stream_timeout: 5}
+
+  # ---------- F3 temas: lote de 150 tickets (~9,8 s no large, ~2,7 s no mini) ----------
+  - model_name: helpdesk-topics
+    litellm_params: {<<: *claude-large, timeout: 15}
+  - model_name: helpdesk-topics-backup
+    litellm_params: {<<: *gpt-large, timeout: 15}
+  - model_name: helpdesk-topics-weak
+    litellm_params: {<<: *gpt-mini, timeout: 15}
+
+router_settings:
+  # Retry limitado, com backoff exponencial + jitter (LiteLLM: 0,5 s, 1 s, ... com 1 deployment
+  # no grupo; respeita Retry-After do 429). Vale para CADA destino da cadeia de fallback.
+  # Timeout não é repetido no mesmo destino: um provider travado já consumiu o orçamento de
+  # latência; o próximo passo é o outro provider.
+  num_retries: 2
+  retry_policy:
+    InternalServerErrorRetries: 2
+    RateLimitErrorRetries: 2
+    TimeoutErrorRetries: 0
+    BadRequestErrorRetries: 0
+    AuthenticationErrorRetries: 0
+    ContentPolicyViolationErrorRetries: 0
+  # Sem cooldown: cada requisição percorre a cadeia inteira (comportamento previsível e
+  # verificável no /admin/calls; circuit breaker está fora de escopo).
+  disable_cooldowns: true
+  fallbacks:
+    - helpdesk-classify: [helpdesk-classify-backup, helpdesk-classify-weak]
+    - helpdesk-extract: [helpdesk-extract-backup]
+    - helpdesk-suggest: [helpdesk-suggest-backup, helpdesk-suggest-weak]
+    - helpdesk-topics: [helpdesk-topics-backup, helpdesk-topics-weak]
+
+litellm_settings:
+  drop_params: true
+  # O SDK que o LiteLLM usa por baixo não pode repetir por conta própria (retries se multiplicam).
+  max_retries: 0
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

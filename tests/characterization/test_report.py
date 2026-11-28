@@ -1,26 +1,41 @@
-"""F3 Relatório de temas: POST /reports/topics (síncrono na v1).
+"""F3 Relatório de temas: POST /reports/topics.
 
-A v1 não consegue entregar o mês inteiro pela borda (504 em 30 s, ver Diagnóstico).
-O comportamento fixado aqui é o de um período que cabe na paciência da borda: um dia.
+Contrato da main (ADR 0003): Asynchronous Request-Reply. O relatório obtido no fim é o mesmo
+fixado na v1-coupled (golden) para o mesmo período.
 """
 
-from conftest import golden
+from conftest import golden, wait_report
+
+
+def start(api, period):
+    response = api.post("/reports/topics", json=period)
+    assert response.status_code == 202
+    assert response.headers["location"].startswith("/reports/topics/status/")
+    assert int(response.headers["retry-after"]) > 0
+    return response.headers["location"]
 
 
 def test_reports_topics_for_one_day(api):
     expected = golden("report_2026-08-01.json")
-    response = api.post("/reports/topics", json={"start": "2026-08-01", "end": "2026-08-01"})
+    status = wait_report(api, start(api, {"start": "2026-08-01", "end": "2026-08-01"}))
+    assert status.status_code == 303
+    response = api.get(status.headers["location"])
     assert response.status_code == 200
-    assert response.headers["content-type"].startswith("application/json")
     body = response.json()
     assert body == expected
     assert body["total_tickets"] == sum(t["count"] for t in body["topics"])
 
 
 def test_reports_empty_period(api):
-    response = api.post("/reports/topics", json={"start": "2026-09-01", "end": "2026-09-30"})
-    assert response.status_code == 200
+    status = wait_report(api, start(api, {"start": "2026-09-01", "end": "2026-09-30"}))
+    assert status.status_code == 303
+    response = api.get(status.headers["location"])
     assert response.json() == {"start": "2026-09-01", "end": "2026-09-30", "total_tickets": 0, "topics": []}
+
+
+def test_unknown_report_is_404(api):
+    assert api.get("/reports/topics/status/nao-existe").status_code == 404
+    assert api.get("/reports/topics/nao-existe").status_code == 404
 
 
 def test_rejects_start_after_end(api):
