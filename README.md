@@ -1,6 +1,6 @@
 # Helpdesk com IA: da integração frágil à arquitetura resiliente
 
-> Estado desta versão: **v1-coupled**, a aplicação como recebida mais a suíte de caracterização.
+> Estado desta versão: **v2-decoupled**. Mesmo comportamento externo da v1 (mesmas rotas, todas síncronas), mas a aplicação chama os modelos só pelo AI Gateway (LiteLLM, serviço `gateway`), com nomes lógicos (`helpdesk-classify`, `helpdesk-suggest`, `helpdesk-topics`, `helpdesk-extract`) e a chave virtual `HELPDESK_GATEWAY_KEY`; as chaves dos providers vivem só no gateway. Plano e piloto em [`docs/refactoring-plan.md`](docs/refactoring-plan.md).
 > O enunciado original está em [`docs/enunciado.md`](docs/enunciado.md).
 
 ## Como rodar
