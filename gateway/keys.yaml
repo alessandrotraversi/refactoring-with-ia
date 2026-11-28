@@ -1,0 +1,6 @@
+# Chaves virtuais do gateway. Criadas/atualizadas pelo bootstrap_keys.py a cada start.
+keys:
+  # A única chave que a aplicação conhece. Só enxerga as capacidades lógicas.
+  - key: os.environ/HELPDESK_GATEWAY_KEY
+    key_alias: helpdesk-app
+    models: [helpdesk-classify, helpdesk-suggest, helpdesk-topics, helpdesk-extract]

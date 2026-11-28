@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="white"/>
+<text x="70" y="30" font-size="16" font-weight="bold">A × I: pilot-after</text>
+<polygon points="70,490 280.0,490 70,280.0" fill="#f8d7da"/>
+<text x="78.4" y="473.2" fill="#a33">zona de dor</text>
+<polygon points="490,70 280.0,70 490,280.0" fill="#fff3cd"/>
+<text x="397.6" y="91.0" fill="#8a6d00">zona de inutilidade</text>
+<rect x="70" y="70" width="420" height="420" fill="none" stroke="#333"/>
+<line x1="70" y1="70" x2="490" y2="490" stroke="#2a7" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="301.0" y="272.0" fill="#2a7">Main Sequence (A + I = 1)</text>
+<text x="70" y="508" text-anchor="middle">0</text>
+<text x="62" y="494" text-anchor="end">0</text>
+<text x="175.0" y="508" text-anchor="middle">0.25</text>
+<text x="62" y="389.0" text-anchor="end">0.25</text>
+<text x="280.0" y="508" text-anchor="middle">0.5</text>
+<text x="62" y="284.0" text-anchor="end">0.5</text>
+<text x="385.0" y="508" text-anchor="middle">0.75</text>
+<text x="62" y="179.0" text-anchor="end">0.75</text>
+<text x="490" y="508" text-anchor="middle">1</text>
+<text x="62" y="74" text-anchor="end">1</text>
+<text x="280.0" y="530" text-anchor="middle">Instabilidade (I)</text>
+<text x="20" y="280.0" transform="rotate(-90 20 280.0)" text-anchor="middle">Abstração (A)</text>
+<circle cx="70.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="74.0" y="481.0" fill="#1f5fbf">3,9</text>
+<circle cx="70.0" cy="70.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="74.0" y="90.0" fill="#1f5fbf">7</text>
+<circle cx="175.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="179.0" y="481.0" fill="#1f5fbf">5</text>
+<circle cx="280.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="284.0" y="510.0" fill="#1f5fbf">1,11</text>
+<circle cx="351.40000000000003" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="355.40000000000003" y="481.0" fill="#1f5fbf">2</text>
+<circle cx="385.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="389.0" y="510.0" fill="#1f5fbf">4,10</text>
+<circle cx="406.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="410.0" y="481.0" fill="#1f5fbf">8</text>
+<circle cx="490.0" cy="490.0" r="6" fill="#1f5fbf" fill-opacity="0.8"/>
+<text x="494.0" y="510.0" fill="#1f5fbf">6</text>
+<text x="570" y="70" font-weight="bold">componente (I, A, D)</text>
+<text x="570" y="90" fill="#222">1. adapters.gateway (0.50, 0.00, 0.50)</text>
+<text x="570" y="107" fill="#222">2. classification (0.67, 0.00, 0.33)</text>
+<text x="570" y="124" fill="#a33">3. config (0.00, 0.00, 1.00)</text>
+<text x="570" y="141" fill="#222">4. extraction (0.75, 0.00, 0.25)</text>
+<text x="570" y="158" fill="#a33">5. llm (0.25, 0.00, 0.75)</text>
+<text x="570" y="175" fill="#222">6. main (1.00, 0.00, 0.00)</text>
+<text x="570" y="192" fill="#222">7. ports (0.00, 1.00, 0.00)</text>
+<text x="570" y="209" fill="#222">8. report (0.80, 0.00, 0.20)</text>
+<text x="570" y="226" fill="#a33">9. schemas (0.00, 0.00, 1.00)</text>
+<text x="570" y="243" fill="#222">10. suggestion (0.75, 0.00, 0.25)</text>
+<text x="570" y="260" fill="#222">11. tickets (0.50, 0.00, 0.50)</text>
+<text x="570" y="287" fill="#a33">vermelho = zona de dor</text>
+</svg>

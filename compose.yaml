@@ -15,9 +15,52 @@ services:
       app:
         condition: service_healthy
 
+  # AI Gateway: único lugar com as chaves dos providers e os nomes dos modelos físicos (ADR 0001).
+  gateway:
+    image: ghcr.io/berriai/litellm:v1.102.1
+    entrypoint: ["sh", "/gateway/start.sh"]
+    environment:
+      FAKE_OPENAI_KEY: ${FAKE_OPENAI_KEY}
+      FAKE_ANTHROPIC_KEY: ${FAKE_ANTHROPIC_KEY}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      HELPDESK_GATEWAY_KEY: ${HELPDESK_GATEWAY_KEY}
+      DATABASE_URL: postgresql://litellm:${GATEWAY_DB_PASSWORD}@gateway-db:5432/litellm
+    volumes:
+      - ./gateway:/gateway:ro
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "test -f /tmp/gateway-ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+      start_period: 10s
+    depends_on:
+      gateway-db:
+        condition: service_healthy
+      provider-fake:
+        condition: service_healthy
+
+  # Banco das chaves virtuais, orçamentos e gasto do gateway (ADR 0005).
+  gateway-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${GATEWAY_DB_PASSWORD}
+      POSTGRES_DB: litellm
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
   app:
     build: ./app
-    env_file: .env
+    # Sem env_file: a aplicação recebe só o endereço do gateway e a própria chave virtual.
+    environment:
+      GATEWAY_URL: http://gateway:4000
+      GATEWAY_API_KEY: ${HELPDESK_GATEWAY_KEY}
+      TICKETS_FILE: /data/tickets.jsonl
     volumes:
       - ./data:/data:ro
     healthcheck:
@@ -26,5 +69,5 @@ services:
       timeout: 3s
       retries: 20
     depends_on:
-      provider-fake:
+      gateway:
         condition: service_healthy

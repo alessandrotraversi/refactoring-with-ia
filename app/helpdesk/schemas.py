@@ -41,3 +41,19 @@ class TopicsReport(BaseModel):
     end: date
     total_tickets: int
     topics: list[Topic]
+
+
+class InvalidModelOutput(Exception):
+    """O modelo respondeu algo fora do contrato da feature (vira 502, como na v1)."""
+
+    def __init__(self, detail: str):
+        super().__init__(detail)
+        self.detail = detail
+
+
+class InvalidPeriod(Exception):
+    """Período de relatório inválido (vira 422, como na v1)."""
+
+    def __init__(self, detail: str):
+        super().__init__(detail)
+        self.detail = detail
